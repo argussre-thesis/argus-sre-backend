@@ -549,8 +549,7 @@ empty list, not a 404.
   "tenantId": "org_…",
   "incidentId": "…",
   "cluster": "prod-eu-1",
-  "model": "anthropic:claude-opus-5-5",
-  "effort": "high",
+  "effort": "low | medium | high | null",
   "status": "running | done | failed",
   "report": "# Markdown RCA … (null until done)",
   "error": "why it failed (null unless failed)",
@@ -558,6 +557,9 @@ empty list, not a 404.
   "finishedAt": null
 }
 ```
+
+`effort` is the level this run used (the org's setting when it started, not
+now). The model is never returned. `null` when the level can't be told.
 
 Poll while the newest one is `running`.
 

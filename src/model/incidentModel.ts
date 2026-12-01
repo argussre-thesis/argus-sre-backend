@@ -173,17 +173,30 @@ export const autoInvestigateIncident = async (organizationId: string, incidentId
   });
 };
 
-export const listIncidentInvestigationsService = (org: OrgContext, incidentId: string) =>
-  agentServiceRequest<{ investigations: unknown[] }>(
+type AgentInvestigation = { model: string; effort: string | null } & Record<string, unknown>;
+
+const withLevelOnly = ({ model, effort: _effort, ...investigation }: AgentInvestigation) => ({
+  ...investigation,
+  effort: model.includes("haiku") ? "low" : model.includes("sonnet") ? "medium" : model.includes("opus") ? "high" : null,
+});
+
+export const listIncidentInvestigationsService = async (org: OrgContext, incidentId: string) => {
+  const result = await agentServiceRequest<{ investigations: AgentInvestigation[] }>(
     "GET",
     `/tenants/${org.organizationId}/investigations?${new URLSearchParams({ incidentId })}`,
   );
+  if (!result.success) return result;
+  return ok({ investigations: result.data.investigations.map(withLevelOnly) });
+};
 
-export const getInvestigationService = (org: OrgContext, investigationId: string) =>
-  agentServiceRequest<unknown>(
+export const getInvestigationService = async (org: OrgContext, investigationId: string) => {
+  const result = await agentServiceRequest<AgentInvestigation>(
     "GET",
     `/tenants/${org.organizationId}/investigations/${encodeURIComponent(investigationId)}`,
   );
+  if (!result.success) return result;
+  return ok(withLevelOnly(result.data));
+};
 
 export const getInvestigationMessagesService = (org: OrgContext, investigationId: string) =>
   agentServiceRequest<{ messages: unknown[] }>(
